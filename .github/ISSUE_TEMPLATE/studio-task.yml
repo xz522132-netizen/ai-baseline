@@ -1,0 +1,184 @@
+name: Studio 任务卡
+description: 创建 AI 协助分管工作室的标准任务卡（支持 studio-l1-auto / studio-l2-review / studio-l3-approval 分级）
+title: "[TASK-YYYYMMDD-NNN] 简明任务标题"
+labels: ["studio-task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请按规范填写以下必填项。缺「可验证的验收标准」或「参考资料来源」时，主责分管将在 `DRAFT` 阶段直接打回追问（不计入 `2 / 2` 熔断次数）。
+
+  - type: input
+    id: task_id
+    attributes:
+      label: 任务 ID
+      description: 全局唯一索引，便于关联 PR、审批单与复盘
+      placeholder: TASK-20270101-001
+    validations:
+      required: true
+
+  - type: dropdown
+    id: requester
+    attributes:
+      label: 发起方
+      options:
+        - 总控
+        - content
+        - dev
+        - ops
+    validations:
+      required: true
+
+  - type: dropdown
+    id: owner_line
+    attributes:
+      label: 主责分管
+      description: 唯一责任人，单选
+      options:
+        - content
+        - dev
+        - ops
+    validations:
+      required: true
+
+  - type: dropdown
+    id: collab_line
+    attributes:
+      label: 协作分管
+      options:
+        - 无
+        - content
+        - dev
+        - ops
+    validations:
+      required: true
+
+  - type: dropdown
+    id: approval_level
+    attributes:
+      label: 审批级别
+      description: 只要触及对外正式发布、合并 main/部署生产、改权限/密钥/依赖、预算/合同承诺，无论是否 P0 加急，必须选 studio-l3-approval
+      options:
+        - studio-l1-auto
+        - studio-l2-review
+        - studio-l3-approval
+    validations:
+      required: true
+
+  - type: input
+    id: approval_id
+    attributes:
+      label: 关联审批单
+      description: 进入 PENDING_L3 时必填（如 APPROVAL-20270102-001），否则填 N/A
+      placeholder: N/A
+    validations:
+      required: true
+
+  - type: dropdown
+    id: status
+    attributes:
+      label: 当前状态
+      options:
+        - DRAFT
+        - TRIAGED
+        - IN_PROGRESS
+        - REVIEW
+        - REJECTED_1
+        - REJECTED_2_ESCALATED
+        - PENDING_L3
+        - DONE
+        - BLOCKED
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rejection_count
+    attributes:
+      label: 打回计数
+      description: 达到 2 / 2 立即强制变为 REJECTED_2_ESCALATED 并升级走 studio-l3-approval
+      options:
+        - 0 / 2
+        - 1 / 2
+        - 2 / 2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 优先级
+      options:
+        - P0
+        - P1
+        - P2
+    validations:
+      required: true
+
+  - type: input
+    id: deadline
+    attributes:
+      label: 截止时间
+      placeholder: 2027-01-05 18:00
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标
+      description: 一句话说清为什么要做、做完产生什么结果
+      placeholder: 例如：明确高风险任务卡与 studio-l3-approval 门控的关联字段，减少合入/发布前漏审。
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: 验收标准（可验证）
+      description: 必须是可测试、可核对的客观标准
+      value: |
+        - [ ] 条件 1
+        - [ ] 条件 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: constraints
+    attributes:
+      label: 约束与禁区
+      description: 时间、字数/性能要求、允许改动的目录、禁用词或合规红线
+      placeholder: 例如：仅允许修改任务模板与对应说明文档；禁止改动生产配置、密钥或分支保护策略。
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 参考资料 / 已核实事实
+      description: 链接或文档路径（无来源的数据/结论请标注 [待核实]）
+      placeholder: 例如：.github/agents/studio-l3-approval.agent.md
+    validations:
+      required: true
+
+  - type: textarea
+    id: artifacts_and_log
+    attributes:
+      label: 执行产物与留痕（studio-l2-review / studio-l3-approval 提审必填）
+      value: |
+        - **产物链接 / 路径**：
+        - **改了什么**：
+        - **为什么改**：
+        - **怎么撤回**：
+    validations:
+      required: false
+
+  - type: textarea
+    id: approval_history
+    attributes:
+      label: 审批与升级记录
+      value: |
+        | 时间 | 动作 | 操作方 | 结论 / 原因 |
+        | :--- | :--- | :--- | :--- |
+        | `2027-01-01 16:50` | 创建任务卡 | 发起方 | 校验必填项通过，派发给主责分管 |
+    validations:
+      required: false
